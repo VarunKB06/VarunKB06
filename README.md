@@ -2,11 +2,12 @@
 
 ### ECE Undergraduate | Aspiring RTL Design & Verification Engineer
 
-I'm an Electronics and Communication Engineering student at **Atria Institute of Technology, Bengaluru**, passionate about digital hardware design, RTL development, FPGA-based acceleration, and ASIC design.
+I'm an Electronics and Communication Engineering student at **Atria Institute of Technology, Bengaluru**, passionate about digital hardware design, RTL development, design verification, FPGA-based acceleration, and ASIC design.
 
-I enjoy designing digital hardware in Verilog, verifying functionality through simulation, implementing designs on FPGA platforms, and exploring the journey from RTL to physical silicon.
+I enjoy designing digital hardware in Verilog and SystemVerilog, building self-checking verification environments, implementing designs on FPGA platforms, and exploring the journey from RTL to physical silicon.
 
 - 🔬 Interested in RTL Design, Design Verification, FPGA and ASIC Design
+- 🧪 Building self-checking SystemVerilog testbenches with scoreboards, protocol checkers, functional coverage and CI regressions
 - 🧠 Exploring parameterized hardware architectures and CNN acceleration
 - 🚀 Developing Tiny Tapeout designs and enhancing a systolic-array accelerator
 - 📐 Learning synthesis, Static Timing Analysis (STA), and physical-design fundamentals
@@ -18,6 +19,7 @@ I enjoy designing digital hardware in Verilog, verifying functionality through s
 
 ### 💻 Hardware Description Languages & Programming
 - Verilog HDL
+- SystemVerilog (design and testbenches)
 - C
 - Python
 
@@ -28,28 +30,34 @@ I enjoy designing digital hardware in Verilog, verifying functionality through s
 - Adders, Subtractors and Carry Look-Ahead Adders
 - ALUs, Counters, Shift Registers and Flip-Flops
 - Setup Time, Hold Time and Metastability
+- Clock Domain Crossing: Gray-coded pointers, 2-flop synchronizers, asynchronous FIFOs
 - Systolic Arrays and Multiply-Accumulate (MAC) Units
+- FP32 multiplier/adder pipelines
 - Buffering, Address Generation and Datapath Design
-- I²C Master–Slave Communication
+- Protocols: I²C, APB, UART, AXI4-Lite
 
 ### 🧪 RTL Simulation & Verification
-- Testbench Development
-- Functional Simulation and Waveform Analysis
+- Self-checking Testbenches with Reference-Model Scoreboards
+- Protocol and Assertion-style Checkers (procedural)
+- Directed and Constrained-Random Testing, Seeded Regressions
+- Hand-written Functional Coverage (event and cross bins)
+- Waveform Analysis (GTKWave), RTL Debugging
+- cocotb
 - Icarus Verilog
 - Riviera-PRO
-- RTL Debugging and Functional Testing
+- GitHub Actions CI for RTL regressions
 
 ### ⚙️ FPGA Development
 - Xilinx Vivado
 - RTL Synthesis and Implementation
 - FPGA Design and Bitstream Generation
-- FPGA Hardware Testing
+- FPGA Hardware Testing on PYNQ-Z2 (Zynq-7020)
 - Performance Evaluation Using Cycle Counts and Latency Measurements
-- Zynq-7000 FPGA Platform Exploration
+- Timing, Utilization and Power Reports
 
 ### 🏭 ASIC & VLSI Design
 - Cadence Virtuoso — Custom IC Design Exploration
-- Tiny Tapeout Design Flow
+- Tiny Tapeout Design Flow (SKY130, LibreLane)
 - RTL-to-Silicon Design Concepts
 - CMOS Logic and MOSFET Fundamentals
 - Static Timing Analysis Fundamentals
@@ -60,79 +68,107 @@ I enjoy designing digital hardware in Verilog, verifying functionality through s
 
 ## 🚀 Featured Projects
 
-### 1. CNN Systolic Array Accelerator — Tiny Tapeout
+### 1. FP32 MNIST CNN Accelerator on PYNQ-Z2
 
-A compact hardware accelerator designed in Verilog HDL, exploring resource-efficient matrix computation using a 4×4 logical systolic-array architecture.
+An FP32 MNIST convolutional neural network accelerated on a **PYNQ-Z2 (Zynq-7020)** using a **4×4 systolic array (16 PEs)**. Larger matrix products are tiled onto the physical array, which is controlled from the ARM processor over AXI4-Lite, with Python handling preprocessing and orchestration. Academic major project.
 
-**Key Features**
-- INT4 arithmetic and signed accumulation
-- Processing-element-based computation
-- Resource-sharing architecture
-- RTL design and simulation
-- Area-efficient hardware design exploration
+**Highlights**
+- Custom FP32 multiplier/adder pipelines, PE, 4×4 array, controller FSM, address generator, buffers and performance monitor
+- AXI4-Lite wrapper with control, status and performance-counter registers
+- **Board validation:** 197/200 MNIST images correct (98.5%); 200/200 predictions match the PyTorch reference
+- **Vivado:** timing met at 94.1 MHz (setup WNS +0.179 ns), 10,366 LUTs, 8,184 FFs, 32 DSPs, 0 BRAM
+- **RTL verification:** self-checking AXI4-Lite testbench, 17/17 tests passing across seeds 1, 2, 3 in GitHub Actions, with 26/26 event and 30/30 cross coverage bins
 
-**Status:** RTL design completed by the team. Tiny Tapeout submission and fabrication are pending.
+**Notes:** physical array is 4×4 only (16×16 operations are tiled); results use a 200-image subset; power is a Vivado estimate, not a measurement.
+
+🔗 [View Repository](https://github.com/VarunKB06/FP32_MNIST_CNN_Accelerator)
+
+---
+
+### 2. APB UART with Asynchronous FIFOs — RTL + Verification
+
+An APB-controlled UART peripheral in Verilog with asynchronous TX/RX FIFOs, configurable framing (baud divisor, parity, 1 or 2 stop bits), loopback, status/error registers and interrupt generation, across separate PCLK and UCLK domains.
+
+**Highlights**
+- 8-register APB map, 16-entry async FIFOs, reset synchronizers
+- Seven-stage verification flow: T1–T30 directed and pseudo-random tests, plus a procedural APB protocol checker
+- Recorded regression results: 45 checks (Stage 1), 88 checker checks (Stage 2), 199 checks with 18/18 selected event bins (Stage 7), all passing
+- Icarus Verilog scripts, GTKWave evidence and a GitHub Actions workflow
+
+**Scope:** simulation-based verification only. No FPGA, formal, CDC sign-off or silicon claims.
+
+🔗 [View Repository](https://github.com/VarunKB06/APB_UART_FIFO)
+
+---
+
+### 3. Parameterizable Asynchronous FIFO (CDC) with SystemVerilog Verification
+
+A dual-clock FIFO with Gray-coded pointers and 2-flop synchronizers, verified with an independent reference-queue scoreboard, pointer/protocol checkers, directed and randomized tests, functional coverage and a scripted regression.
+
+**Highlights**
+- 41 tests (basic, boundary, clock-ratio/CDC, reset, random) passing for seeds 1, 2, 3 in GitHub Actions
+- Functional coverage: 39/39 event bins and 29/29 reachable cross bins (3 unreachable bins excluded and documented)
+- Scoreboard never reads DUT pointers; includes flag-correctness and synchronizer-latency checks
+- GTKWave captures of pointers, Gray code, memory datapath and full/empty flags
+
+**Limitations:** procedural checkers rather than native SVA, no static CDC or formal analysis, no UVM yet.
+
+🔗 [View Repository](https://github.com/VarunKB06/async-fifo-cdc-verification)
+
+---
+
+### 4. I²C Master–Slave Controller with Self-Checking Verification
+
+A SystemVerilog I²C master and slave (7-bit addressing, ACK/NACK, repeated START, clock stretching, timeout) with a slave register bank, an open-drain bus model with pull-ups, an independent bus monitor, a reference-model scoreboard, a protocol/timing checker and functional coverage.
+
+**Highlights**
+- 32 tests passing for seeds 1, 2, 3 in GitHub Actions
+- Functional coverage: 25/25 event bins, 14/14 cross bins
+- Standard Mode (100 kHz) timing checked: tLOW, tHIGH, START/STOP setup and hold, bus-free time
+- Clock stretching, timeout, address NACK and reset-during-transaction tests
+
+**Limitations:** Standard Mode only, single master, 7-bit addressing, no bus-clear recovery.
+
+🔗 [View Repository](https://github.com/VarunKB06/I2C_Master_Slave_Verification)
+
+---
+
+### 5. Resource-Shared 4×4 INT4 Matrix Multiplier — Tiny Tapeout
+
+A Tiny Tapeout / SKY130 design computing `C = A × B` for signed INT4 matrices using four reusable PEs in a registered partial-sum chain, time-multiplexed across output elements. Weight-stationary protocol with a byte-wise result-read interface.
+
+**Highlights**
+- Signed INT4 inputs with 10-bit accumulation and output
+- Tiny Tapeout command interface (IDLE / LOAD / START / READ)
+- Six cocotb tests against a Python reference model, including reset recovery, repeated transactions and seeded random matrices
+- Automated LibreLane SKY130 flow through GitHub Actions
+
+**Status:** RTL and cocotb tests complete (team project with [rahular2005](https://github.com/rahular2005)). GDS results for the current matrix RTL are still to be confirmed, and fabrication is pending. This is a resource-shared dot-product datapath, not a full CNN pipeline.
 
 🔗 [View Repository](https://github.com/VarunKB06/cnn-tiny-tapeout)
 
 ---
 
-### 2. Power Governor — Tiny Tapeout
+### 6. PwrGov-X: Telemetry-Driven Power Governor — Tiny Tapeout
 
-A digital control-logic project exploring power-governance concepts for hardware systems.
+A digital power-management controller in Verilog-2001: it monitors activity and temperature inputs, classifies workload (low/medium/high), tracks workload trends, and drives an FSM that selects the operating mode with thermal throttling and hysteresis.
 
-**Project Focus**
-- Digital control logic
-- Hardware control and state management, as implemented
-- RTL simulation and verification
-- Tiny Tapeout design-flow exploration
+**Highlights**
+- Eight RTL modules behind a standard Tiny Tapeout wrapper
+- 16-cycle activity window, workload classifier and trend predictor
+- cocotb integration test and gate-level test
+- Reported flow results: GDS generation, Tiny Tapeout precheck, gate-level test and viewer deployment all passed
 
-**Status:** Refer to the repository for implemented functionality and current submission progress.
+**Status:** four-member team project ([Shreyas C N](https://github.com/ShreyasCN-19), [Thejas Gowda KR](https://github.com/thejasgowda-05), Varun K B, [Rahul A R](https://github.com/rahular2005)). Shuttle acceptance and fabrication are not confirmed. Educational design: no real voltage or frequency scaling.
 
 🔗 [View Repository](https://github.com/VarunKB06/power_governer_tiny_tapeout)
 
 ---
 
-### 3. Parameterizable CNN Accelerator — Major Project
-
-A systolic-array-based accelerator for CNN-related computations, developed using Verilog HDL and evaluated through simulation and FPGA experimentation.
-
-**Key Areas**
-- Parameterizable systolic-array architecture
-- Processing elements and MAC operations
-- Input, weight and output buffering
-- Controller and address-generation logic
-- FPGA implementation and performance evaluation
-- Enhancement of the 4×4 architecture
-- Exploration of ASIC synthesis and physical design
-
-**Current Focus:** Improving data movement and control logic, validating computation, and investigating the ASIC physical-design flow.
-
-**Status:** Ongoing enhancement and physical-design exploration.
-
----
-
-### 4. I²C Master–Slave Communication System
-
-A Verilog-based serial communication system initially completed as an ECE mini project.
-
-**Project Focus**
-- Master–slave architecture
-- Serial communication and control sequencing
-- START and STOP conditions
-- Addressing and data transfer
-- Testbench-based verification
-
-**Current Focus:** Extending the original mini project with additional functionality and verification.
-
-**Status:** Mini project completed; extended development ongoing. Repository coming soon.
-
----
-
 ## 📚 Currently Learning
 
-- Advanced Verilog and SystemVerilog
-- RTL Design and Design Verification
+- UVM and native SystemVerilog Assertions (SVA)
+- Static CDC and formal checks
 - Timing Constraints and Static Timing Analysis
 - RTL Synthesis and Hardware Optimization
 - ASIC Physical Design Fundamentals
