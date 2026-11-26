@@ -20,6 +20,7 @@ I enjoy designing digital hardware in Verilog and SystemVerilog, building self-c
 ### 💻 Hardware Description Languages & Programming
 - Verilog HDL
 - SystemVerilog (design and testbenches)
+- RV32I pipeline design (hazards, forwarding, branch handling)
 - C
 - Python
 
@@ -68,7 +69,23 @@ I enjoy designing digital hardware in Verilog and SystemVerilog, building self-c
 
 ## 🚀 Featured Projects
 
-### 1. FP32 MNIST CNN Accelerator on PYNQ-Z2
+### 1. 5-Stage Pipelined RV32I Core — Golden-Model Verification
+
+A 5-stage in-order RV32I processor in Verilog (IF, ID, EX, MEM, WB) with a verification environment that checks every retired instruction against an independent Python instruction-set simulator.
+
+**Highlights**
+- EX/MEM and MEM/WB data forwarding, WB-to-ID register-file bypass, one-cycle load-use stall, branch/jump flush
+- Trace-comparing self-checking testbench, invariant checkers, and 51 hand-written coverage bins
+- Python assembler, golden model, and seeded random program generator
+- **CI results:** 47 / 47 tests pass (7 directed + 40 random), 51 / 51 coverage bins, 11 / 11 deliberately injected bugs caught
+
+**Limitations:** single-issue, no caches, no CSRs or interrupts, procedural checkers (no SVA/UVM/formal yet); official RISC-V compliance suite not yet run.
+
+🔗 [View Repository](https://github.com/VarunKB06/rv32i-pipelined-core)
+
+---
+
+### 2. FP32 MNIST CNN Accelerator on PYNQ-Z2
 
 An FP32 MNIST convolutional neural network accelerated on a **PYNQ-Z2 (Zynq-7020)** using a **4×4 systolic array (16 PEs)**. Larger matrix products are tiled onto the physical array, which is controlled from the ARM processor over AXI4-Lite, with Python handling preprocessing and orchestration. Academic major project.
 
@@ -85,7 +102,7 @@ An FP32 MNIST convolutional neural network accelerated on a **PYNQ-Z2 (Zynq-7020
 
 ---
 
-### 2. APB UART with Asynchronous FIFOs — RTL + Verification
+### 3. APB UART with Asynchronous FIFOs — RTL + Verification
 
 An APB-controlled UART peripheral in Verilog with asynchronous TX/RX FIFOs, configurable framing (baud divisor, parity, 1 or 2 stop bits), loopback, status/error registers and interrupt generation, across separate PCLK and UCLK domains.
 
@@ -101,7 +118,7 @@ An APB-controlled UART peripheral in Verilog with asynchronous TX/RX FIFOs, conf
 
 ---
 
-### 3. Parameterizable Asynchronous FIFO (CDC) with SystemVerilog Verification
+### 4. Parameterizable Asynchronous FIFO (CDC) with SystemVerilog Verification
 
 A dual-clock FIFO with Gray-coded pointers and 2-flop synchronizers, verified with an independent reference-queue scoreboard, pointer/protocol checkers, directed and randomized tests, functional coverage and a scripted regression.
 
@@ -117,7 +134,7 @@ A dual-clock FIFO with Gray-coded pointers and 2-flop synchronizers, verified wi
 
 ---
 
-### 4. I²C Master–Slave Controller with Self-Checking Verification
+### 5. I²C Master–Slave Controller with Self-Checking Verification
 
 A SystemVerilog I²C master and slave (7-bit addressing, ACK/NACK, repeated START, clock stretching, timeout) with a slave register bank, an open-drain bus model with pull-ups, an independent bus monitor, a reference-model scoreboard, a protocol/timing checker and functional coverage.
 
@@ -133,7 +150,7 @@ A SystemVerilog I²C master and slave (7-bit addressing, ACK/NACK, repeated STAR
 
 ---
 
-### 5. Resource-Shared 4×4 INT4 Matrix Multiplier — Tiny Tapeout
+### 6. Resource-Shared 4×4 INT4 Matrix Multiplier — Tiny Tapeout
 
 A Tiny Tapeout / SKY130 design computing `C = A × B` for signed INT4 matrices using four reusable PEs in a registered partial-sum chain, time-multiplexed across output elements. Weight-stationary protocol with a byte-wise result-read interface.
 
@@ -149,7 +166,7 @@ A Tiny Tapeout / SKY130 design computing `C = A × B` for signed INT4 matrices u
 
 ---
 
-### 6. PwrGov-X: Telemetry-Driven Power Governor — Tiny Tapeout
+### 7. PwrGov-X: Telemetry-Driven Power Governor — Tiny Tapeout
 
 A digital power-management controller in Verilog-2001: it monitors activity and temperature inputs, classifies workload (low/medium/high), tracks workload trends, and drives an FSM that selects the operating mode with thermal throttling and hysteresis.
 
